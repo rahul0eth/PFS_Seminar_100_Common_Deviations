@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deviation Summary</title>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --panel: rgba(255, 252, 247, 0.9);
+      --panel-strong: #fffaf2;
+      --ink: #1f1914;
+      --muted: #6b6258;
+      --accent: #8b4f2d;
+      --accent-2: #d28a3f;
+      --line: rgba(85, 62, 35, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      background:
+        radial-gradient(circle at top left, rgba(210,138,63,0.22), transparent 28%),
+        radial-gradient(circle at top right, rgba(139,79,45,0.18), transparent 24%),
+        linear-gradient(180deg, #fbf6ef 0%, var(--bg) 100%);
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+    .hero {
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.88), rgba(251,243,230,0.94));
+      box-shadow: 0 22px 40px -30px rgba(60, 35, 15, 0.35);
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 3.2vw, 3.7rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+    .hero .meta {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .cards {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      padding: 20px;
+      border-radius: 20px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      min-height: 168px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 26px;
+    }
+    .count {
+      font-size: clamp(2rem, 3vw, 3.2rem);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .section {
+      margin-top: 26px;
+      padding: 24px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 18px 35px -28px rgba(60, 35, 15, 0.35);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    h3 {
+      margin: 0;
+      font-size: 34px;
+    }
+    h4 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--muted);
+    }
+    .section-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 760px;
+    }
+    .pill {
+      white-space: nowrap;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #f6ead9;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .section-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.22fr);
+      gap: 18px;
+    }
+    .panel {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid var(--line);
+    }
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+    .summary-copy {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .summary-copy strong {
+      color: var(--ink);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 14px;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .reviewers {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .reviewers li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .reviewers li:last-child {
+      border-bottom: none;
+    }
+    .footnote {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    @media (max-width: 980px) {
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .wrap {
+        padding: 18px 14px 56px;
+      }
+      .hero, .section {
+        padding: 18px;
+      }
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Presentation</div>
+      <h1>Deviation Summary - Plans 25-000001 through 25-015062</h1>
+      <div class="meta">by <a href="https://github.com/rahul0eth">Rahul Bajaj</a></div>
+      <div class="meta">Plans 25-000001 through 25-015062 | 34,910 deviations</div>
+      <div class="meta">Version 8.0 Beta</div>
+      <div class="cards">
+        <article class="card">
+          <h2>Plans Analyzed</h2>
+          <div class="count">15,062</div>
+        </article>
+        <article class="card">
+          <h2>Deviations Reviewed</h2>
+          <div class="count">34,910</div>
+        </article>
+        <article class="card">
+          <h2>Report Buckets</h2>
+          <div class="count">4</div>
+        </article>
+        
+      </div>
+      <div class="meta" style="margin-top: 18px;"><a href="./sorting_logic.html">View sorting logic</a></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Deviation categories and counts</div>
+          <h3>Mod Commercial</h3>
+          <div class="section-note">Source: PFS Structures + 15,062-plan deviation dataset | 34,910 deviations reviewed</div>
+        </div>
+        <div class="pill">3,106 deviations</div>
+      </div>
+      <div class="section-grid">
+        <div class="panel">
+          <div class="summary-copy">
+            Commercial first-cycle rework is still led by <strong>package control</strong>, followed by
+            <strong>structural and envelope coordination</strong>. The seminar deck reinforces the same
+            pattern seen in the dataset: forms, seals, missing sheets, calculation alignment, COMcheck
+            coordination, and life-safety package completeness continue to drive the repeat deviations.
+          </div>
+        </div>
+        <aside class="stack">
+          <div class="panel">
+            <h4>Category Counts</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Count</th>
+                  <th>Seminar emphasis</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Administrative</td><td class="num">717</td><td>Cover sheet, forms, transmittals, seals, missing sheets</td></tr>
+                <tr><td>Energy</td><td class="num">590</td><td>COMcheck, IECC alignment, insulation and envelope data</td></tr>
+                <tr><td>Structural</td><td class="num">520</td><td>Calculations, loads, design criteria, basis-of-design mismatch</td></tr>
+                <tr><td>Unclassified</td><td class="num">441</td><td>Cross-discipline comments still outside a stable mapped bucket</td></tr>
+                <tr><td>Architectural / Building</td><td class="num">315</td><td>Occupancy, rated assemblies, layout and detail coordination</td></tr>
+                <tr><td>Electrical</td><td class="num">205</td><td>Panel data, service items, wiring and equipment coordination</td></tr>
+                <tr><td>Plumbing</td><td class="num">101</td><td>Roof drainage, condensate, fixture count and routing issues</td></tr>
+                <tr><td>Mechanical</td><td class="num">68</td><td>Exhaust routing, rooftop equipment and HVAC completeness</td></tr>
+                <tr><td>Accessibility</td><td class="num">66</td><td>Reach ranges, clear floor space, unit accessibility</td></tr>
+                <tr><td>Fire Life Safety</td><td class="num">65</td><td>Egress, occupant load, fire-resistance continuity</td></tr>
+                <tr><td>Fuel Gas</td><td class="num">18</td><td>Gas piping sizing and connected-load coordination</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h4>Top Reviewers</h4>
+            <ul class="reviewers">
+              <li><span>Mark Severson</span><strong>1386</strong></li>
+			  <li><span>Rahul Bajaj</span><strong>1308</strong></li>
+              <li><span>Andrew Stankowski</span><strong>868</strong></li>
+              
+              <li><span>Jim Slaght</span><strong>268</strong></li>
+              <li><span>Kelly Walker</span><strong>113</strong></li>
+              <li><span>Michelle Baker</span><strong>55</strong></li>
+              <li><span>Harold Raup</span><strong>44</strong></li>
+              <li><span>Charlie Rowley</span><strong>20</strong></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Deviation categories and counts</div>
+          <h3>Mod Residential</h3>
+          <div class="section-note">Source: PFS Structures + 15,062-plan deviation dataset | 34,910 deviations reviewed</div>
+        </div>
+        <div class="pill">2,966 deviations</div>
+      </div>
+      <div class="section-grid">
+        <div class="panel">
+          <div class="summary-copy">
+            Residential deviations are driven less by one code issue and more by <strong>incomplete
+            coordination</strong> across cover sheets, floor plans, structural notes, and MEP sheets.
+            The seminar deck language lines up with the dataset: recurring misses keep surfacing in
+            architectural plan clarity, receptacle and detector layouts, structural bracing details,
+            and plumbing or HVAC completeness.
+          </div>
+        </div>
+        <aside class="stack">
+          <div class="panel">
+            <h4>Category Counts</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Count</th>
+                  <th>Seminar emphasis</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Architectural / Building</td><td class="num">962</td><td>Floor plans, elevations, sections, room and layout coordination</td></tr>
+                <tr><td>Electrical</td><td class="num">682</td><td>Receptacle spacing, GFCI/AFCI, panel and detector layout</td></tr>
+                <tr><td>Structural</td><td class="num">497</td><td>Braced walls, beams, hold-downs, foundations and sections</td></tr>
+                <tr><td>Energy</td><td class="num">336</td><td>Envelope values, REScheck alignment, thermal coordination</td></tr>
+                <tr><td>Fire Life Safety</td><td class="num">160</td><td>Garage separation, alarms, egress and safety details</td></tr>
+                <tr><td>Administrative</td><td class="num">125</td><td>State-specific forms, cover sheet data, lot and application issues</td></tr>
+                <tr><td>Unclassified</td><td class="num">84</td><td>Cross-discipline comments not yet mapped to a stable bucket</td></tr>
+                <tr><td>Plumbing</td><td class="num">59</td><td>DWV, water-line routing and fixture connection issues</td></tr>
+                <tr><td>Mechanical</td><td class="num">44</td><td>Thermostat, return-air, exhaust and equipment notes</td></tr>
+                <tr><td>Accessibility</td><td class="num">13</td><td>Clearance and access issues appearing in IRC-oriented reviews</td></tr>
+                <tr><td>Fuel Gas</td><td class="num">4</td><td>Gas-related residential review comments</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h4>Top Reviewers</h4>
+            <ul class="reviewers">
+              <li><span>Charlie Rowley</span><strong>884</strong></li>
+              <li><span>Michelle Baker</span><strong>624</strong></li>
+              <li><span>Ian Warunek</span><strong>459</strong></li>
+              <li><span>Harold Raup</span><strong>440</strong></li>
+              <li><span>John Baker</span><strong>265</strong></li>
+              <li><span>Josh Meske</span><strong>223</strong></li>
+              <li><span>Daniel Bennett</span><strong>39</strong></li>
+              <li><span>Rahul Bajaj</span><strong>15</strong></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Deviation categories and counts</div>
+          <h3>Quality Manual</h3>
+          <div class="section-note">Source: PFS Structures + 15,062-plan deviation dataset | 34,910 deviations reviewed</div>
+        </div>
+        <div class="pill">1,024 deviations</div>
+      </div>
+      <div class="section-grid">
+        <div class="panel">
+          <div class="summary-copy">
+            Quality Manual findings remain primarily <strong>administrative and process-driven</strong>.
+            This bucket still reflects classified QC Manual comments only, so it is useful for
+            presentation reporting but not a full measure of every manual-related modular issue.
+          </div>
+        </div>
+        <aside class="stack">
+          <div class="panel">
+            <h4>Category Counts</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Count</th>
+                  <th>Mapped scope</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Unclassified</td><td class="num">447</td><td>Manual comments not yet normalized to a tighter QA/QC theme</td></tr>
+                <tr><td>Administrative</td><td class="num">393</td><td>Forms, procedures, attachments, revisions and state updates</td></tr>
+                <tr><td>Structural</td><td class="num">64</td><td>Manual references tied to structural process or design content</td></tr>
+                <tr><td>Energy</td><td class="num">31</td><td>Energy-process references and code-set update items</td></tr>
+                <tr><td>Architectural / Building</td><td class="num">27</td><td>Building-related manual references and checklist content</td></tr>
+                <tr><td>Plumbing</td><td class="num">26</td><td>Plumbing procedure, attachment or checklist references</td></tr>
+                <tr><td>Electrical</td><td class="num">17</td><td>Electrical process references and manual coordination items</td></tr>
+                <tr><td>Fire Life Safety</td><td class="num">11</td><td>Life-safety process references within manual comments</td></tr>
+                <tr><td>Fuel Gas</td><td class="num">3</td><td>Fuel-gas-related manual references</td></tr>
+                <tr><td>Mechanical</td><td class="num">3</td><td>Mechanical process references within manual comments</td></tr>
+                <tr><td>Accessibility</td><td class="num">2</td><td>Accessibility references within manual comments</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h4>Top Reviewers</h4>
+            <ul class="reviewers">
+              <li><span>Michelle Baker</span><strong>584</strong></li>
+              <li><span>Charlie Rowley</span><strong>316</strong></li>
+              <li><span>Mark Severson</span><strong>31</strong></li>
+              <li><span>Daniel Bennett</span><strong>27</strong></li>
+              <li><span>Harold Raup</span><strong>27</strong></li>
+              <li><span>John Baker</span><strong>12</strong></li>
+              <li><span>Rahul Bajaj</span><strong>11</strong></li>
+              <li><span>Ian Warunek</span><strong>4</strong></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Deviation categories and counts</div>
+          <h3>HUD</h3>
+          <div class="section-note">Source: PFS Structures + 15,062-plan deviation dataset | 34,910 deviations reviewed</div>
+        </div>
+        <div class="pill">15,061 deviations</div>
+      </div>
+      <div class="section-grid">
+        <div class="panel">
+          <div class="summary-copy">
+            HUD remains the largest single reporting bucket and is much closer to a full-project total
+            than the modular classified subsets. The dominant concentration is still in
+            <strong>electrical</strong>, <strong>plumbing</strong>, and
+            <strong>architectural/building</strong> review comments.
+          </div>
+        </div>
+        <aside class="stack">
+          <div class="panel">
+            <h4>Category Counts</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Count</th>
+                  <th>Mapped scope</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Electrical</td><td class="num">5720</td><td>GFCI, circuits, receptacles, lighting and panel labeling</td></tr>
+                <tr><td>Plumbing</td><td class="num">2897</td><td>DWV, venting, fixture labels and plumbing coordination</td></tr>
+                <tr><td>Architectural / Building</td><td class="num">2696</td><td>Windows, doors, egress and plan-layout compliance</td></tr>
+                <tr><td>Unclassified</td><td class="num">1329</td><td>HUD comments not yet normalized to a tighter category</td></tr>
+                <tr><td>Structural</td><td class="num">692</td><td>Shear walls, labeling, hold-downs and structural notes</td></tr>
+                <tr><td>Fuel Gas</td><td class="num">625</td><td>Gas piping size, BTU totals and column-length issues</td></tr>
+                <tr><td>Mechanical</td><td class="num">527</td><td>Return air, thermostats, duct layout and HVAC coordination</td></tr>
+                <tr><td>Fire Life Safety</td><td class="num">415</td><td>Smoke alarms, CO alarms and related safety details</td></tr>
+                <tr><td>Energy</td><td class="num">109</td><td>Energy-code coordination items within HUD reviews</td></tr>
+                <tr><td>Administrative</td><td class="num">30</td><td>Administrative submission and package-control issues</td></tr>
+                <tr><td>Accessibility</td><td class="num">21</td><td>Accessibility comments within HUD reviews</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h4>Top Reviewers</h4>
+            <ul class="reviewers">
+              <li><span>Paul Tibbits</span><strong>4951</strong></li>
+              <li><span>Justin Tibbits</span><strong>4462</strong></li>
+              <li><span>Harold Mouser</span><strong>2872</strong></li>
+              <li><span>Brian Scanlon</span><strong>1800</strong></li>
+              <li><span>Melvy Villa Thuss</span><strong>681</strong></li>
+              <li><span>Drew Esche-Lyon</span><strong>204</strong></li>
+              <li><span>Andrew Diedrich</span><strong>90</strong></li>
+              <li><span>Mark Severson</span><strong>1</strong></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="footnote">
+        Note: category counts are taken from the 15,062-plan dataset and use the current best-fit primary discipline mapping.
+        Commercial and residential summary language was updated to align with the 2026 seminar PDF.
+      </div>
+    </section>
+  </div>
+</body>
+</html>
